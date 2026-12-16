@@ -557,12 +557,15 @@ def menu_utama():
 
 
 def pindah_kursor_ke_bawah():
-    """Saat keluar, kursor dipindah ke baris di bawah bingkai terakhir. Tanpa ini, prompt shell
-    dicetak di baris terakhir bingkai dan menimpa garis bawahnya."""
+    """Saat keluar, kursor pindah ke baris kosong di bawah bingkai terakhir. Kalau layar lebih pendek dari
+    bingkai (keyboard muncul), bingkai terpotong dan kursor ada di baris paling bawah. Baris baru di sana
+    menggeser layar ke atas, jadi prompt shell tidak menimpa bingkai."""
     if sys.stdout.isatty() and TERTULIS[0]:
         tinggi = ukuran_terminal()[1]
-        baris = min(len(TERTULIS[0]), tinggi)
-        sys.stdout.write(f"\033[{min(baris + 1, tinggi)};1H")
+        if len(TERTULIS[0]) < tinggi:
+            sys.stdout.write(f"\033[{len(TERTULIS[0]) + 1};1H")
+        else:
+            sys.stdout.write(f"\033[{tinggi};1H\n")
         sys.stdout.flush()
 
 
