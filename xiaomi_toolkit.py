@@ -191,6 +191,16 @@ def gambar(baris, hanya_berubah=False):
         TERTULIS[0] = list(baris)
 
 
+def bersihkan_layar():
+    """Mengosongkan layar saat sebuah menu atau layar proses dibuka, dan saat kembali dari layar lain.
+    Sama seperti Flashmate: tidak dipanggil saat pilihan digeser dengan panah, supaya tidak berkedip."""
+    with KUNCI:
+        if sys.stdout.isatty():
+            sys.stdout.write("\033[H\033[2J\033[3J")
+            sys.stdout.flush()
+        TERTULIS[0] = None
+
+
 def warna(teks, gaya):
     if not sys.stdout.isatty():
         return teks
@@ -303,7 +313,7 @@ def jalankan_proses(judul, daftar, perintah):
     dan paket yang belum diproses tidak dijalankan. Setelah itu tunggu Enter untuk kembali."""
     ok = gagal = 0
     status_akhir = None
-    TERTULIS[0] = None
+    bersihkan_layar()
     try:
         with penjaga_ukuran():
             for paket in daftar:
@@ -329,7 +339,7 @@ def pilih_menu(baris_judul, pilihan):
     """Pilihan dengan panah atas-bawah, Enter memilih. Mengembalikan nomor pilihan yang dipilih."""
     sel = 0
     sembunyikan_kursor()
-    TERTULIS[0] = None
+    bersihkan_layar()
     while True:
         gambar(bingkai_pilihan(baris_judul, pilihan, sel), hanya_berubah=True)
         with penjaga_ukuran():
@@ -389,10 +399,21 @@ def menu_utama():
             return
 
 
+def pindah_kursor_ke_bawah():
+    """Saat keluar, kursor dipindah ke baris di bawah bingkai terakhir. Tanpa ini, prompt shell
+    dicetak di baris terakhir bingkai dan menimpa garis bawahnya."""
+    if sys.stdout.isatty() and TERTULIS[0]:
+        tinggi = ukuran_terminal()[1]
+        baris = min(len(TERTULIS[0]), tinggi)
+        sys.stdout.write(f"\033[{min(baris + 1, tinggi)};1H")
+        sys.stdout.flush()
+
+
 def main():
     gema_mati()
     atexit.register(gema_pulihkan)
     atexit.register(tampilkan_kursor)
+    atexit.register(pindah_kursor_ke_bawah)
     try:
         menu_utama()
     except KeyboardInterrupt:
