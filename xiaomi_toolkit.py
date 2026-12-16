@@ -24,7 +24,7 @@ TEKS = DALAM - 2  # lebar teks, dengan satu spasi di kiri dan kanan
 ORANYE = "1;38;5;208"
 TEBAL = "1"
 
-MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "ANIMATION SCALE", "EXIT"]
+MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "ANIMATION SCALE", "USB DEBUG", "EXIT"]
 MENU_DEBLOAT = ["POCO APP", "REDMI APP", "EXIT"]
 MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "EXIT"]
 MENU_REDMI = ["HOS GLOBAL", "EXIT"]
@@ -462,6 +462,24 @@ def menu_animation():
             return
 
 
+# USB DEBUG: dua perintah root, satu untuk menyalakan ADB dan satu untuk mematikannya.
+MENU_USB_DEBUG = ["TURN ON", "TURN OFF", "EXIT"]
+PERINTAH_USB_DEBUG_ON = ("settings put global development_settings_enabled 0 && "
+                         "settings put global adb_enabled 1 && setprop persist.sys.usb.config mtp,adb")
+PERINTAH_USB_DEBUG_OFF = "settings put global adb_enabled 0 && setprop persist.sys.usb.config mtp"
+
+
+def menu_usb_debug():
+    while True:
+        sel = pilih_menu(baris_tengah("USB DEBUG"), MENU_USB_DEBUG)
+        if sel == 0:
+            jalankan_satu("TURN ON - USB DEBUG", PERINTAH_USB_DEBUG_ON)
+        elif sel == 1:
+            jalankan_satu("TURN OFF - USB DEBUG", PERINTAH_USB_DEBUG_OFF)
+        else:
+            return
+
+
 def menu_utama():
     while True:
         sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "MAIN MENU"), MENU_UTAMA)
@@ -471,6 +489,8 @@ def menu_utama():
             menu_home_icon()
         elif sel == 2:
             menu_animation()
+        elif sel == 3:
+            menu_usb_debug()
         else:
             return
 
