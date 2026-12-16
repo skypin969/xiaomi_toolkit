@@ -186,8 +186,9 @@ def gambar(baris, hanya_berubah=False):
         lama_ukuran = UKURAN_TERAKHIR[0]
         awalan = ""
         if lama_ukuran is not None and lama_ukuran != ukuran:
-            if lama_ukuran[0] != lebar:
-                awalan = "\033[H\033[3J"  # hanya saat lebar berubah, supaya sisa gambar lama tidak tertinggal
+            # Ukuran berubah (misalnya keyboard muncul atau hilang). Layar dan riwayatnya dibersihkan, supaya
+            # baris yang terdorong ke riwayat tidak muncul lagi di atas bingkai sebagai salinan ganda.
+            awalan = "\033[H\033[2J\033[3J"
             TERTULIS[0] = None
         UKURAN_TERAKHIR[0] = ukuran
         if lebar < LEBAR:
@@ -557,16 +558,17 @@ def menu_utama():
 
 
 def pindah_kursor_ke_bawah():
-    """Saat keluar, kursor pindah ke baris kosong di bawah bingkai terakhir. Kalau layar lebih pendek dari
-    bingkai (keyboard muncul), bingkai terpotong dan kursor ada di baris paling bawah. Baris baru di sana
-    menggeser layar ke atas, jadi prompt shell tidak menimpa bingkai."""
-    if sys.stdout.isatty() and TERTULIS[0]:
-        tinggi = ukuran_terminal()[1]
-        if len(TERTULIS[0]) < tinggi:
-            sys.stdout.write(f"\033[{len(TERTULIS[0]) + 1};1H")
-        else:
-            sys.stdout.write(f"\033[{tinggi};1H\n")
-        sys.stdout.flush()
+    """Saat keluar, bingkai terakhir dicetak penuh dari atas, lalu prompt shell muncul di baris kosong di
+    bawahnya. Kalau layar lebih pendek dari bingkai (keyboard muncul), bagian atas bingkai masuk ke riwayat
+    terminal dan tetap ada setelah keyboard ditutup. Layar dan riwayat dibersihkan dulu, jadi tidak ada salinan ganda."""
+    if not sys.stdout.isatty() or not LAYAR_TERAKHIR[0]:
+        return
+    lebar = ukuran_terminal()[0]
+    if lebar < LEBAR:
+        sys.stdout.write("\r\n")
+    else:
+        sys.stdout.write("\033[H\033[2J\033[3J" + "".join(b + "\r\n" for b in LAYAR_TERAKHIR[0]))
+    sys.stdout.flush()
 
 
 def main():
