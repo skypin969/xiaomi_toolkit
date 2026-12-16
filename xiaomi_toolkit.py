@@ -24,7 +24,7 @@ TEKS = DALAM - 2  # lebar teks, dengan satu spasi di kiri dan kanan
 ORANYE = "1;38;5;208"
 TEBAL = "1"
 
-MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "EXIT"]
+MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "ANIMATION SCALE", "EXIT"]
 MENU_DEBLOAT = ["POCO APP", "REDMI APP", "EXIT"]
 MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "EXIT"]
 MENU_REDMI = ["HOS GLOBAL", "EXIT"]
@@ -43,6 +43,17 @@ PERINTAH_INSTALL = "cmd package install-existing --user 0 {}"
 MENU_HOME_ICON = ["DISABLE", "ENABLE", "EXIT"]
 PERINTAH_HOME_ICON_DISABLE = "settings put system miui_home_no_word_model 1"
 PERINTAH_HOME_ICON_ENABLE = "settings put system miui_home_no_word_model 0"
+# ANIMATION SCALE: tiga skala animasi diubah sekaligus dalam satu panggilan root.
+MENU_ANIMATION = ["FAST", "BALANCED", "NORMAL", "EXIT"]
+
+
+def perintah_animasi(skala):
+    return " && ".join(f"settings put global {nama} {skala}" for nama in
+                       ("window_animation_scale", "transition_animation_scale", "animator_duration_scale"))
+
+
+PERINTAH_ANIMATION = {"FAST": perintah_animasi("0.0"), "BALANCED": perintah_animasi("0.5"),
+                      "NORMAL": perintah_animasi("1.0")}
 PESAN_SEMPIT = "SCREEN TOO NARROW. WIDEN TERMUX TO 40 COLUMNS OR MORE. THE MENU COMES BACK BY ITSELF."
 
 KUNCI = threading.RLock()
@@ -441,6 +452,16 @@ def menu_home_icon():
             return
 
 
+def menu_animation():
+    while True:
+        sel = pilih_menu(baris_tengah("ANIMATION SCALE"), MENU_ANIMATION)
+        if sel < len(MENU_ANIMATION) - 1:
+            nama = MENU_ANIMATION[sel]
+            jalankan_satu(f"{nama} - ANIMATION SCALE", PERINTAH_ANIMATION[nama])
+        else:
+            return
+
+
 def menu_utama():
     while True:
         sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "MAIN MENU"), MENU_UTAMA)
@@ -448,6 +469,8 @@ def menu_utama():
             menu_debloat()
         elif sel == 1:
             menu_home_icon()
+        elif sel == 2:
+            menu_animation()
         else:
             return
 
