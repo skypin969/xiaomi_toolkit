@@ -7,25 +7,15 @@ Menjalankan perintah root di HP Xiaomi lewat Termux. Saat ini isinya DEBLOAT & R
 - HP sudah di-root (Magisk atau KernelSU).
 - Termux sudah diberi izin root.
 
-## Instalasi
-
-Repo ini public, jadi tidak perlu login atau token. Perintah ini aman dijalankan ulang: kalau folder sudah ada, clone dilewati dan kode diperbarui.
-
-```
-cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https://github.com/skypin969/xiaomi_toolkit) && cd xiaomi_toolkit && git pull
-```
-
 ## Menjalankan
 
-```
-cd ~/xiaomi_toolkit && python xiaomi_toolkit.py
-```
-
-## Memperbarui
+Repo ini public, jadi tidak perlu login atau token. Satu perintah ini memasang Git dan Python kalau belum ada, mengunduh atau memperbarui toolkit, lalu menjalankannya. Aman dijalankan berulang kali.
 
 ```
-cd ~/xiaomi_toolkit && git pull
+cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https://github.com/skypin969/xiaomi_toolkit) && cd xiaomi_toolkit && git pull && python xiaomi_toolkit.py
 ```
+
+Kalau tidak ada internet, jalankan `cd ~/xiaomi_toolkit && python xiaomi_toolkit.py` untuk memakai versi yang sudah ada di HP.
 
 ## Cara memakai
 
