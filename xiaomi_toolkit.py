@@ -244,12 +244,12 @@ def baris_kiri_kanan(kiri, kanan):
 
 
 def baris_pilihan(teks, terpilih):
-    """Pilihan rata kiri. Yang terpilih diapit ▶ dan ◀. Yang lain digeser tiga spasi
-    supaya hurufnya sejajar dengan huruf setelah ▶."""
+    """Pilihan rata kiri. Yang terpilih diapit ▶ dan ◀. Yang lain diberi dua spasi
+    supaya hurufnya sejajar dengan huruf setelah "▶ "."""
     if terpilih:
         isi, gaya = "▶ " + teks + " ◀", ORANYE
     else:
-        isi, gaya = "   " + teks, TEBAL
+        isi, gaya = "  " + teks, TEBAL
     assert len(isi) <= TEKS, teks
     return _sisi(warna(isi, gaya) + " " * (TEKS - len(isi)))
 
