@@ -40,7 +40,7 @@ DAFTAR_HOS = {
 PERINTAH_DELETE = "pm uninstall --user 0 {}"
 PERINTAH_INSTALL = "cmd package install-existing --user 0 {}"
 # HOME ICON LABELS: satu perintah pengaturan, bukan daftar paket. 1 = matikan label, 0 = nyalakan label.
-MENU_HOME_ICON = ["DISABLE", "ENABLE", "EXIT"]
+MENU_HOME_ICON = ["TURN OFF", "TURN ON", "EXIT"]
 PERINTAH_HOME_ICON_DISABLE = "settings put system miui_home_no_word_model 1"
 PERINTAH_HOME_ICON_ENABLE = "settings put system miui_home_no_word_model 0"
 # ANIMATION SCALE: tiga skala animasi diubah sekaligus dalam satu panggilan root.
@@ -296,7 +296,7 @@ def bentuk_animasi(nilai):
 
 
 def bentuk_icon(nilai):
-    return {"1": "HIDDEN", "0": "SHOWN"}.get(nilai, "UNKNOWN")
+    return {"1": "OFF", "0": "ON"}.get(nilai, "UNKNOWN")
 
 
 def bentuk_adb(nilai):
@@ -504,9 +504,9 @@ def menu_home_icon():
     while True:
         sel = pilih_menu(baris_teks("HOME ICON LABELS"), MENU_HOME_ICON)
         if sel == 0:
-            jalankan_satu("DISABLE - HOME ICON LABELS", PERINTAH_HOME_ICON_DISABLE)
+            jalankan_satu("TURN OFF - HOME ICON LABELS", PERINTAH_HOME_ICON_DISABLE)
         elif sel == 1:
-            jalankan_satu("ENABLE - HOME ICON LABELS", PERINTAH_HOME_ICON_ENABLE)
+            jalankan_satu("TURN ON - HOME ICON LABELS", PERINTAH_HOME_ICON_ENABLE)
         else:
             return
 
