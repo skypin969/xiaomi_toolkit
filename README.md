@@ -16,7 +16,7 @@ Repo ini public, jadi tidak perlu login atau token.
 Perintah ini memasang Git dan Python kalau belum ada, mengunduh atau memperbarui toolkit, lalu menjalankannya. Aman dijalankan berulang kali.
 
 ```
-cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https://github.com/skypin969/xiaomi_toolkit) && cd xiaomi_toolkit && git pull && python xiaomi_toolkit.py
+cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https://github.com/skypin969/xiaomi_toolkit) && cd xiaomi_toolkit && git pull && python xiaomi_toolkit.py; cd ~
 ```
 
 ### Menjalankan saja (sudah pernah dipasang)
@@ -24,7 +24,7 @@ cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https:/
 Pakai perintah ini kalau tidak ingin memperbarui, atau kalau tidak ada internet.
 
 ```
-cd ~/xiaomi_toolkit && python xiaomi_toolkit.py
+cd ~/xiaomi_toolkit && python xiaomi_toolkit.py; cd ~
 ```
 
 ## Cara memakai
