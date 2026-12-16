@@ -24,7 +24,7 @@ TEKS = DALAM - 2  # lebar teks, dengan satu spasi di kiri dan kanan
 ORANYE = "1;38;5;208"
 TEBAL = "1"
 
-MENU_UTAMA = ["DEBLOAT & RESTORE APP", "EXIT"]
+MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "EXIT"]
 MENU_DEBLOAT = ["POCO APP", "REDMI APP", "EXIT"]
 MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "EXIT"]
 MENU_REDMI = ["HOS GLOBAL", "EXIT"]
@@ -39,6 +39,10 @@ DAFTAR_HOS = {
 # INSTALL pasang ulang paket untuk user 0.
 PERINTAH_DELETE = "pm uninstall --user 0 {}"
 PERINTAH_INSTALL = "cmd package install-existing --user 0 {}"
+# HOME ICON LABELS: satu perintah pengaturan, bukan daftar paket. 1 = matikan label, 0 = nyalakan label.
+MENU_HOME_ICON = ["DISABLE", "ENABLE", "EXIT"]
+PERINTAH_HOME_ICON_DISABLE = "settings put system miui_home_no_word_model 1"
+PERINTAH_HOME_ICON_ENABLE = "settings put system miui_home_no_word_model 0"
 PESAN_SEMPIT = "SCREEN TOO NARROW. WIDEN TERMUX TO 40 COLUMNS OR MORE. THE MENU COMES BACK BY ITSELF."
 
 KUNCI = threading.RLock()
@@ -308,6 +312,38 @@ def jalankan_perintah(perintah):
     return "success" in keluaran or "installed" in keluaran
 
 
+def jalankan_tunggal(perintah):
+    """Menjalankan satu perintah root untuk pengaturan. Berhasil kalau kode keluarnya 0 dan tidak ada pesan galat.
+    Perintah pengaturan biasanya tidak mencetak apa pun saat berhasil, jadi tidak memakai kata 'success'."""
+    try:
+        hasil = subprocess.run(["su", "-c", perintah], stdin=subprocess.DEVNULL,
+                               capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    keluaran = ((hasil.stdout or "") + (hasil.stderr or "")).lower()
+    if hasil.returncode != 0:
+        return False
+    return not any(kata in keluaran for kata in ("failure", "error", "exception", "not found", "denied"))
+
+
+def bingkai_hasil(judul, status):
+    """Layar hasil untuk perintah tunggal: judul, STATUS, dan petunjuk untuk kembali."""
+    return [garis("╭", "╮"), baris_tengah(judul), garis(), baris_kiri_kanan("STATUS", status), garis(),
+            baris_teks("PRESS ENTER TO GO BACK."), garis("╰", "╯")]
+
+
+def jalankan_satu(judul, perintah):
+    """Menjalankan perintah pengaturan lalu menampilkan STATUS. Menunggu Enter sebelum kembali ke menu."""
+    bersihkan_layar()
+    status = "SUCCESS" if jalankan_tunggal(perintah) else "FAILED"
+    gambar(bingkai_hasil(judul, status))
+    if sys.stdin.isatty():
+        termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    with penjaga_ukuran():
+        while baca_tombol() != "ENTER":
+            pass
+
+
 def jalankan_proses(judul, daftar, perintah):
     """Menjalankan perintah untuk setiap paket di daftar, lalu menampilkan hasilnya. Ctrl+C menghentikan proses
     dan paket yang belum diproses tidak dijalankan. Setelah itu tunggu Enter untuk kembali."""
@@ -394,11 +430,24 @@ def menu_debloat():
             return
 
 
+def menu_home_icon():
+    while True:
+        sel = pilih_menu(baris_tengah("HOME ICON LABELS"), MENU_HOME_ICON)
+        if sel == 0:
+            jalankan_satu("DISABLE - HOME ICON LABELS", PERINTAH_HOME_ICON_DISABLE)
+        elif sel == 1:
+            jalankan_satu("ENABLE - HOME ICON LABELS", PERINTAH_HOME_ICON_ENABLE)
+        else:
+            return
+
+
 def menu_utama():
     while True:
         sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "MAIN MENU"), MENU_UTAMA)
         if sel == 0:
             menu_debloat()
+        elif sel == 1:
+            menu_home_icon()
         else:
             return
 
