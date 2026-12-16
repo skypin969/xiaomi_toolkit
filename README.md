@@ -24,8 +24,10 @@ cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https:/
 Pakai perintah ini kalau tidak ingin memperbarui, atau kalau tidak ada internet.
 
 ```
-cd ~/xiaomi_toolkit && python xiaomi_toolkit.py; cd ~
+python ~/xiaomi_toolkit/xiaomi_toolkit.py
 ```
+
+Perintah ini tidak pindah folder, jadi prompt setelah keluar tetap di `~`.
 
 ## Cara memakai
 
@@ -43,4 +45,4 @@ cd ~/xiaomi_toolkit && python xiaomi_toolkit.py; cd ~
 ## Status
 
 - Belum diuji di HP sungguhan. Hasil OK dan FAILED didasarkan pada output perintah `pm` dan `cmd package`, jadi periksa lagi hasilnya di HP.
-- Menu REDMI APP belum berisi pilihan apa pun, hanya EXIT.
+- Menu REDMI APP berisi HOS GLOBAL dengan daftar paket sendiri, terpisah dari POCO APP.
