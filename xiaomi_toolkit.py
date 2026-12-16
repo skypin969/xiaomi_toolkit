@@ -16,7 +16,7 @@ import textwrap
 import threading
 import tty
 
-from daftar_paket import LIST_HOS_GLOBAL, LIST_HOS_TAIWAN, LIST_HOS_INDIA
+from daftar_paket import LIST_HOS_GLOBAL, LIST_HOS_TAIWAN, LIST_HOS_INDIA, LIST_REDMI_HOS_GLOBAL
 
 LEBAR = 40
 DALAM = LEBAR - 2  # lebar di dalam bingkai kiri dan kanan
@@ -27,7 +27,7 @@ TEBAL = "1"
 MENU_UTAMA = ["DEBLOAT & RESTORE APP", "EXIT"]
 MENU_DEBLOAT = ["POCO APP", "REDMI APP", "EXIT"]
 MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "EXIT"]
-MENU_REDMI = ["EXIT"]
+MENU_REDMI = ["HOS GLOBAL", "EXIT"]
 MENU_HOS = ["DELETE", "INSTALL", "EXIT"]
 # Setiap menu HOS punya daftar paketnya sendiri. Daftar antar region tidak dicampur.
 DAFTAR_HOS = {
@@ -352,13 +352,15 @@ def pilih_menu(baris_judul, pilihan):
             return sel
 
 
-def menu_hos(nama):
+def menu_hos(nama, daftar):
+    """Menu DELETE, INSTALL, EXIT untuk satu region. Daftar paket diberikan langsung, supaya HOS GLOBAL di
+    POCO APP dan HOS GLOBAL di REDMI APP masing-masing memakai daftarnya sendiri."""
     while True:
         sel = pilih_menu(baris_tengah(nama), MENU_HOS)
         if sel == 0:
-            jalankan_proses(f"DELETE - {nama}", DAFTAR_HOS[nama], PERINTAH_DELETE)
+            jalankan_proses(f"DELETE - {nama}", daftar, PERINTAH_DELETE)
         elif sel == 1:
-            jalankan_proses(f"INSTALL - {nama}", DAFTAR_HOS[nama], PERINTAH_INSTALL)
+            jalankan_proses(f"INSTALL - {nama}", daftar, PERINTAH_INSTALL)
         else:
             return
 
@@ -367,7 +369,7 @@ def menu_poco():
     while True:
         sel = pilih_menu(baris_tengah("POCO APP"), MENU_POCO)
         if sel < len(MENU_POCO) - 1:
-            menu_hos(MENU_POCO[sel])
+            menu_hos(MENU_POCO[sel], DAFTAR_HOS[MENU_POCO[sel]])
         else:
             return
 
@@ -375,7 +377,9 @@ def menu_poco():
 def menu_redmi():
     while True:
         sel = pilih_menu(baris_tengah("REDMI APP"), MENU_REDMI)
-        if sel == len(MENU_REDMI) - 1:
+        if sel == 0:
+            menu_hos("HOS GLOBAL", LIST_REDMI_HOS_GLOBAL)
+        else:
             return
 
 
