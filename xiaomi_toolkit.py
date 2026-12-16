@@ -304,9 +304,11 @@ def bentuk_adb(nilai):
 
 
 def baris_info(label, nilai):
-    """Satu baris info perangkat, rata kiri. Titik dua selalu di kolom yang sama."""
-    teks = f"{label:<9}: {nilai}"[:TEKS]
-    return _sisi(warna(teks, TEBAL) + " " * (TEKS - len(teks)))
+    """Satu baris info perangkat, rata kiri. Label oranye, nilai tebal. Titik dua selalu di kolom yang sama."""
+    kepala = f"{label:<10}: "
+    nilai = nilai[:TEKS - len(kepala)]
+    pad = TEKS - len(kepala) - len(nilai)
+    return _sisi(warna(f"{label:<10}", ORANYE) + ": " + warna(nilai, TEBAL) + " " * pad)
 
 
 def info_perangkat():
