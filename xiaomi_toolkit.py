@@ -236,14 +236,6 @@ def baris_teks(teks, gaya=TEBAL):
     return _sisi(warna(teks, gaya) + " " * (TEKS - len(teks)))
 
 
-def baris_tengah(teks, gaya=TEBAL):
-    """Teks di tengah bingkai, dipakai untuk judul submenu dan pilihan."""
-    assert len(teks) <= DALAM, teks
-    kiri = (DALAM - len(teks)) // 2
-    kanan = DALAM - len(teks) - kiri
-    return warna("│", ORANYE) + " " * kiri + warna(teks, gaya) + " " * kanan + warna("│", ORANYE)
-
-
 def baris_kiri_kanan(kiri, kanan):
     """Label rata kiri dan nilai rata kanan, dipakai untuk judul menu utama dan baris angka."""
     sisa = TEKS - len(kiri) - len(kanan)
@@ -288,7 +280,7 @@ def pecah_nama(paket):
 
 def bingkai_proses(judul, selesai, total, ok, gagal, sekarang, status_akhir=None):
     """Layar DELETE atau INSTALL yang sedang berjalan. Setelah selesai atau dibatalkan, status akhir tampil."""
-    b = [garis("╭", "╮"), baris_tengah(judul), garis()]
+    b = [garis("╭", "╮"), baris_teks(judul), garis()]
     b.append(baris_kiri_kanan("PROGRESS", f"{selesai} / {total}"))
     isi = round(TEKS * selesai / total) if total else TEKS
     b.append(_sisi(warna("█" * isi + "░" * (TEKS - isi), ORANYE)))
@@ -344,7 +336,7 @@ def jalankan_tunggal(perintah):
 
 def bingkai_hasil(judul, status):
     """Layar hasil untuk perintah tunggal: judul, STATUS, dan petunjuk untuk kembali."""
-    return [garis("╭", "╮"), baris_tengah(judul), garis(), baris_kiri_kanan("STATUS", status), garis(),
+    return [garis("╭", "╮"), baris_teks(judul), garis(), baris_kiri_kanan("STATUS", status), garis(),
             baris_teks("PRESS ENTER TO GO BACK."), garis("╰", "╯")]
 
 
@@ -408,7 +400,7 @@ def menu_hos(nama, daftar):
     """Menu DELETE, INSTALL, EXIT untuk satu region. Daftar paket diberikan langsung, supaya HOS GLOBAL di
     POCO APP dan HOS GLOBAL di REDMI APP masing-masing memakai daftarnya sendiri."""
     while True:
-        sel = pilih_menu(baris_tengah(nama), MENU_HOS)
+        sel = pilih_menu(baris_teks(nama), MENU_HOS)
         if sel == 0:
             jalankan_proses(f"DELETE - {nama}", daftar, PERINTAH_DELETE)
         elif sel == 1:
@@ -419,7 +411,7 @@ def menu_hos(nama, daftar):
 
 def menu_poco():
     while True:
-        sel = pilih_menu(baris_tengah("POCO APP"), MENU_POCO)
+        sel = pilih_menu(baris_teks("POCO APP"), MENU_POCO)
         if sel < len(MENU_POCO) - 1:
             menu_hos(MENU_POCO[sel], DAFTAR_HOS[MENU_POCO[sel]])
         else:
@@ -428,7 +420,7 @@ def menu_poco():
 
 def menu_redmi():
     while True:
-        sel = pilih_menu(baris_tengah("REDMI APP"), MENU_REDMI)
+        sel = pilih_menu(baris_teks("REDMI APP"), MENU_REDMI)
         if sel == 0:
             menu_hos("HOS GLOBAL", LIST_REDMI_HOS_GLOBAL)
         else:
@@ -437,7 +429,7 @@ def menu_redmi():
 
 def menu_debloat():
     while True:
-        sel = pilih_menu(baris_tengah("DEBLOAT & RESTORE APP"), MENU_DEBLOAT)
+        sel = pilih_menu(baris_teks("DEBLOAT & RESTORE APP"), MENU_DEBLOAT)
         if sel == 0:
             menu_poco()
         elif sel == 1:
@@ -448,7 +440,7 @@ def menu_debloat():
 
 def menu_home_icon():
     while True:
-        sel = pilih_menu(baris_tengah("HOME ICON LABELS"), MENU_HOME_ICON)
+        sel = pilih_menu(baris_teks("HOME ICON LABELS"), MENU_HOME_ICON)
         if sel == 0:
             jalankan_satu("DISABLE - HOME ICON LABELS", PERINTAH_HOME_ICON_DISABLE)
         elif sel == 1:
@@ -459,7 +451,7 @@ def menu_home_icon():
 
 def menu_animation():
     while True:
-        sel = pilih_menu(baris_tengah("ANIMATION SCALE"), MENU_ANIMATION)
+        sel = pilih_menu(baris_teks("ANIMATION SCALE"), MENU_ANIMATION)
         if sel < len(MENU_ANIMATION) - 1:
             nama = MENU_ANIMATION[sel]
             jalankan_satu(f"{nama} - ANIMATION SCALE", PERINTAH_ANIMATION[nama])
@@ -476,7 +468,7 @@ PERINTAH_USB_DEBUG_OFF = "settings put global adb_enabled 0 && setprop persist.s
 
 def menu_usb_debug():
     while True:
-        sel = pilih_menu(baris_tengah("USB DEBUG"), MENU_USB_DEBUG)
+        sel = pilih_menu(baris_teks("USB DEBUG"), MENU_USB_DEBUG)
         if sel == 0:
             jalankan_satu("TURN ON - USB DEBUG", PERINTAH_USB_DEBUG_ON)
         elif sel == 1:
