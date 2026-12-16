@@ -465,7 +465,7 @@ def menu_hos(nama, daftar):
     """Menu DELETE, INSTALL, EXIT untuk satu region. Daftar paket diberikan langsung, supaya HOS GLOBAL di
     POCO APP dan HOS GLOBAL di REDMI APP masing-masing memakai daftarnya sendiri."""
     while True:
-        sel = pilih_menu(baris_teks(nama), MENU_HOS)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", nama), MENU_HOS)
         if sel == 0:
             jalankan_proses(f"DELETE - {nama}", daftar, PERINTAH_DELETE)
         elif sel == 1:
@@ -476,7 +476,7 @@ def menu_hos(nama, daftar):
 
 def menu_poco():
     while True:
-        sel = pilih_menu(baris_teks("POCO APP"), MENU_POCO)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "POCO APP"), MENU_POCO)
         if sel < len(MENU_POCO) - 1:
             menu_hos(MENU_POCO[sel], DAFTAR_HOS[MENU_POCO[sel]])
         else:
@@ -485,7 +485,7 @@ def menu_poco():
 
 def menu_redmi():
     while True:
-        sel = pilih_menu(baris_teks("REDMI APP"), MENU_REDMI)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "REDMI APP"), MENU_REDMI)
         if sel == 0:
             menu_hos("HOS GLOBAL", LIST_REDMI_HOS_GLOBAL)
         else:
@@ -494,7 +494,7 @@ def menu_redmi():
 
 def menu_debloat():
     while True:
-        sel = pilih_menu(baris_teks("DEBLOAT & RESTORE APP"), MENU_DEBLOAT)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "DEBLOAT & RESTORE"), MENU_DEBLOAT)
         if sel == 0:
             menu_poco()
         elif sel == 1:
@@ -505,7 +505,7 @@ def menu_debloat():
 
 def menu_home_icon():
     while True:
-        sel = pilih_menu(baris_teks("HOME ICON LABELS"), MENU_HOME_ICON)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "HOME ICON LABELS"), MENU_HOME_ICON)
         if sel == 0:
             jalankan_satu("TURN OFF - HOME ICON LABELS", PERINTAH_HOME_ICON_DISABLE)
         elif sel == 1:
@@ -516,7 +516,7 @@ def menu_home_icon():
 
 def menu_animation():
     while True:
-        sel = pilih_menu(baris_teks("ANIMATION SCALE"), MENU_ANIMATION)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "ANIMATION SCALE"), MENU_ANIMATION)
         if sel < len(MENU_ANIMATION) - 1:
             nama = MENU_ANIMATION[sel]
             jalankan_satu(f"{nama} - ANIMATION SCALE", PERINTAH_ANIMATION[nama])
@@ -533,7 +533,7 @@ PERINTAH_USB_DEBUG_OFF = "settings put global adb_enabled 0 && setprop persist.s
 
 def menu_usb_debug():
     while True:
-        sel = pilih_menu(baris_teks("USB DEBUG"), MENU_USB_DEBUG)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "USB DEBUG"), MENU_USB_DEBUG)
         if sel == 0:
             jalankan_satu("TURN ON - USB DEBUG", PERINTAH_USB_DEBUG_ON)
         elif sel == 1:
