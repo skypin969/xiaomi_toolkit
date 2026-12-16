@@ -23,8 +23,9 @@ DALAM = LEBAR - 2  # lebar di dalam bingkai kiri dan kanan
 TEKS = DALAM - 2  # lebar teks, dengan satu spasi di kiri dan kanan
 ORANYE = "1;38;5;208"
 TEBAL = "1"
+ABU_ABU = "38;5;245"
 
-MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "ANIMATION SCALE", "USB DEBUG", "EXIT"]
+MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "ANIMATION SCALE", "HOS FEATURES", "USB DEBUG", "EXIT"]
 MENU_DEBLOAT = ["POCO APP", "REDMI APP", "EXIT"]
 MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "EXIT"]
 MENU_REDMI = ["HOS GLOBAL", "EXIT"]
@@ -255,6 +256,12 @@ def baris_pilihan(teks, terpilih):
     return _sisi(warna(isi, gaya) + " " * (TEKS - len(isi)))
 
 
+def baris_keterangan(teks):
+    """Keterangan abu-abu di bawah judul menu. Spasi di depan teks, kalau perlu, ditulis langsung di teks."""
+    assert len(teks) <= TEKS, teks
+    return _sisi(warna(teks, ABU_ABU) + " " * (TEKS - len(teks)))
+
+
 def bingkai_pilihan(baris_judul, pilihan, sel, info=None):
     """Layar menu: judul, info perangkat kalau ada, lalu pilihan dengan garis di antaranya.
     Pilihan terpilih diapit ▶ dan ◀."""
@@ -399,22 +406,30 @@ def jalankan_tunggal(perintah):
     return not any(kata in keluaran for kata in ("failure", "error", "exception", "not found", "denied"))
 
 
-def bingkai_hasil(judul, status):
-    """Layar hasil untuk perintah tunggal: judul, STATUS, dan petunjuk untuk kembali."""
-    return [garis("╭", "╮"), baris_teks(judul), garis(), baris_kiri_kanan("STATUS", status), garis(),
-            baris_teks("PRESS ENTER TO GO BACK."), garis("╰", "╯")]
+def bingkai_hasil(judul, status, catatan=None, petunjuk="PRESS ENTER TO GO BACK."):
+    """Layar hasil untuk perintah tunggal: judul, STATUS, catatan opsional (huruf oranye), dan petunjuk Enter."""
+    b = [garis("╭", "╮"), baris_teks(judul), garis(), baris_kiri_kanan("STATUS", status), garis()]
+    if catatan:
+        b += [baris_teks(catatan, ORANYE), garis()]
+    return b + [baris_teks(petunjuk), garis("╰", "╯")]
 
 
-def jalankan_satu(judul, perintah):
-    """Menjalankan perintah pengaturan lalu menampilkan STATUS. Menunggu Enter sebelum kembali ke menu."""
+def jalankan_satu(judul, perintah, catatan=None, setelah_berhasil=None):
+    """Menjalankan perintah pengaturan lalu menampilkan STATUS. Catatan hanya tampil kalau berhasil.
+    Kalau berhasil dan setelah_berhasil diisi (misalnya reboot), perintah itu dijalankan setelah Enter ditekan.
+    Kalau tidak, layar kembali ke menu setelah Enter."""
     bersihkan_layar()
-    status = "SUCCESS" if jalankan_tunggal(perintah) else "FAILED"
-    gambar(bingkai_hasil(judul, status))
+    ok = jalankan_tunggal(perintah)
+    jalankan_setelah = ok and setelah_berhasil is not None
+    petunjuk = "PRESS ENTER TO REBOOT." if jalankan_setelah else "PRESS ENTER TO GO BACK."
+    gambar(bingkai_hasil(judul, "SUCCESS" if ok else "FAILED", catatan if ok else None, petunjuk))
     if sys.stdin.isatty():
         termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
     with penjaga_ukuran():
         while baca_tombol() != "ENTER":
             pass
+    if jalankan_setelah:
+        jalankan_tunggal(setelah_berhasil)
 
 
 def jalankan_proses(judul, daftar, perintah):
@@ -542,6 +557,45 @@ def menu_usb_debug():
             return
 
 
+# HOS FEATURES: menu di menu utama. Setiap pilihan HOS membuka layarnya sendiri dengan keterangannya.
+MENU_HOS_FEATURES = ["HOS 2 & 3", "HOS 4", "EXIT"]
+KETERANGAN_HOS = {
+    "HOS 2 & 3": ["HOS 2 & 3 : Adv. Textures &", "            Stacked Recents"],
+    "HOS 4": ["HOS 4     : Adv. Textures &", "            Visual Style"],
+}
+MENU_HOS_TURN = ["TURN ON", "EXIT"]
+# Dua perintah setprop, dijalankan lewat su -c seperti perintah lain. Berlaku setelah HP di-reboot.
+PERINTAH_HOS_TURN_ON = ("setprop persist.sys.computility.cpulevel 6 && "
+                        "setprop persist.sys.computility.gpulevel 6")
+PERINTAH_REBOOT = "reboot"
+CATATAN_REBOOT = "REBOOT PHONE TO APPLY CHANGES."
+
+
+def baris_keterangan_hos(*nama):
+    return [baris_keterangan(t) for n in nama for t in KETERANGAN_HOS[n]]
+
+
+def menu_hos_turn(nama):
+    while True:
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", nama), MENU_HOS_TURN, baris_keterangan_hos(nama))
+        if sel == 0:
+            jalankan_satu(f"TURN ON - {nama}", PERINTAH_HOS_TURN_ON, CATATAN_REBOOT, PERINTAH_REBOOT)
+        else:
+            return
+
+
+def menu_hos_features():
+    while True:
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "HOS FEATURES"), MENU_HOS_FEATURES,
+                         baris_keterangan_hos("HOS 2 & 3", "HOS 4"))
+        if sel == 0:
+            menu_hos_turn("HOS 2 & 3")
+        elif sel == 1:
+            menu_hos_turn("HOS 4")
+        else:
+            return
+
+
 def menu_utama():
     while True:
         sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "MAIN MENU"), MENU_UTAMA, info_perangkat())
@@ -552,6 +606,8 @@ def menu_utama():
         elif sel == 2:
             menu_animation()
         elif sel == 3:
+            menu_hos_features()
+        elif sel == 4:
             menu_usb_debug()
         else:
             return
