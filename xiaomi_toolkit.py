@@ -254,13 +254,75 @@ def baris_pilihan(teks, terpilih):
     return _sisi(warna(isi, gaya) + " " * (TEKS - len(isi)))
 
 
-def bingkai_pilihan(baris_judul, pilihan, sel):
-    """Layar menu: judul, lalu pilihan dengan garis di antaranya. Pilihan terpilih diapit ▶ dan ◀."""
+def bingkai_pilihan(baris_judul, pilihan, sel, info=None):
+    """Layar menu: judul, info perangkat kalau ada, lalu pilihan dengan garis di antaranya.
+    Pilihan terpilih diapit ▶ dan ◀."""
     b = [garis("╭", "╮"), baris_judul, garis()]
+    if info:
+        b.extend(info)
+        b.append(garis())
     for nomor, teks in enumerate(pilihan):
         b.append(baris_pilihan(teks, nomor == sel))
         b.append(garis() if nomor < len(pilihan) - 1 else garis("╰", "╯"))
     return b
+
+
+PERINTAH_BACA_INFO = (
+    "getprop ro.product.marketname; getprop ro.product.model; "
+    "getprop ro.mi.os.version.name; getprop ro.miui.ui.version.name; "
+    "settings get global window_animation_scale; "
+    "settings get system miui_home_no_word_model; "
+    "settings get global adb_enabled"
+)
+
+
+def baca_su(perintah):
+    """Menjalankan perintah lewat su dan mengembalikan baris outputnya. None kalau gagal."""
+    try:
+        hasil = subprocess.run(["su", "-c", perintah], capture_output=True, text=True, timeout=8)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if hasil.returncode != 0:
+        return None
+    return (hasil.stdout or "").splitlines()
+
+
+def bentuk_animasi(nilai):
+    try:
+        skala = float(nilai)
+    except (TypeError, ValueError):
+        return "UNKNOWN"
+    return {0.0: "FAST", 0.5: "BALANCED", 1.0: "NORMAL"}.get(skala, "CUSTOM")
+
+
+def bentuk_icon(nilai):
+    return {"1": "HIDDEN", "0": "SHOWN"}.get(nilai, "UNKNOWN")
+
+
+def bentuk_adb(nilai):
+    return {"1": "ON", "0": "OFF"}.get(nilai, "UNKNOWN")
+
+
+def baris_info(label, nilai):
+    """Satu baris info perangkat, rata kiri. Titik dua selalu di kolom yang sama."""
+    teks = f"{label:<9}: {nilai}"[:TEKS]
+    return _sisi(warna(teks, TEBAL) + " " * (TEKS - len(teks)))
+
+
+def info_perangkat():
+    """Lima baris info di atas menu utama. Nilai yang tidak terbaca tampil UNKNOWN."""
+    keluaran = baca_su(PERINTAH_BACA_INFO) or []
+    nilai = [n.strip() for n in (keluaran + [""] * 7)[:7]]
+    marketname, model, os_name, miui_name, animasi, icon, adb = nilai
+    perangkat = (marketname or model or "UNKNOWN").upper()
+    rom = (os_name or miui_name or "UNKNOWN").upper()
+    return [
+        baris_info("DEVICE", perangkat),
+        baris_info("ROM", rom),
+        baris_info("ANIMATION", bentuk_animasi(animasi)),
+        baris_info("ICON", bentuk_icon(icon)),
+        baris_info("ADB", bentuk_adb(adb)),
+    ]
 
 
 def pecah_nama(paket):
@@ -379,13 +441,13 @@ def jalankan_proses(judul, daftar, perintah):
 
 # ---------- menu ----------
 
-def pilih_menu(baris_judul, pilihan):
+def pilih_menu(baris_judul, pilihan, info=None):
     """Pilihan dengan panah atas-bawah, Enter memilih. Mengembalikan nomor pilihan yang dipilih."""
     sel = 0
     sembunyikan_kursor()
     bersihkan_layar()
     while True:
-        gambar(bingkai_pilihan(baris_judul, pilihan, sel), hanya_berubah=True)
+        gambar(bingkai_pilihan(baris_judul, pilihan, sel, info), hanya_berubah=True)
         with penjaga_ukuran():
             tombol = baca_tombol()
         if tombol == "UP":
@@ -479,7 +541,7 @@ def menu_usb_debug():
 
 def menu_utama():
     while True:
-        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "MAIN MENU"), MENU_UTAMA)
+        sel = pilih_menu(baris_kiri_kanan("XIAOMI TOOLKIT", "MAIN MENU"), MENU_UTAMA, info_perangkat())
         if sel == 0:
             menu_debloat()
         elif sel == 1:
