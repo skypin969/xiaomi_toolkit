@@ -19,6 +19,10 @@ Perintah ini mengunduh pemasangan awal, lalu menjalankannya. Pemasangan memasang
 cd ~ && curl -fsSL -o setup-xiaomi.sh https://raw.githubusercontent.com/skypin969/xiaomi_toolkit/main/setup.sh && sh setup-xiaomi.sh; cd ~
 ```
 
+- Langkah pertama mengecek root lewat `su`. Kalau Magisk atau KernelSU meminta izin, pilih izinkan.
+- Kalau unduhan font gagal, langkah font dilewati dan pemasangan tetap selesai.
+- Kalau pemasangan berhenti dengan tulisan "Pemasangan gagal", isi log ada di `~/xiaomi-setup.log`.
+
 ### Menjalankan saja (sudah pernah dipasang)
 
 Pakai perintah ini kalau tidak ingin memperbarui, atau kalau tidak ada internet.
