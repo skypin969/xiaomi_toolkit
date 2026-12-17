@@ -13,10 +13,10 @@ Repo ini public, jadi tidak perlu login atau token.
 
 ### Pertama kali, atau untuk memperbarui
 
-Perintah ini memasang Git dan Python kalau belum ada, mengunduh atau memperbarui toolkit, lalu menjalankannya. Aman dijalankan berulang kali.
+Perintah ini mengunduh pemasangan awal, lalu menjalankannya. Pemasangan memasang Git dan Python, mengunduh atau memperbarui toolkit, memasang font JetBrainsMono, dan mengatur bar tombol Termux. Setelah selesai, tutup Termux lalu buka lagi supaya bar tombol baru tampil. Aman dijalankan berulang kali.
 
 ```
-cd ~ && pkg install -y git python && ([ -d xiaomi_toolkit ] || git clone https://github.com/skypin969/xiaomi_toolkit) && cd xiaomi_toolkit && git pull && python xiaomi_toolkit.py; cd ~
+cd ~ && curl -fsSL -o setup-xiaomi.sh https://raw.githubusercontent.com/skypin969/xiaomi_toolkit/main/setup.sh && sh setup-xiaomi.sh; cd ~
 ```
 
 ### Menjalankan saja (sudah pernah dipasang)
