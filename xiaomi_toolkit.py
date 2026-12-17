@@ -278,7 +278,8 @@ def bingkai_pilihan(baris_judul, pilihan, sel, info=None):
 
 PERINTAH_BACA_INFO = (
     "getprop ro.product.marketname; getprop ro.product.model; "
-    "getprop ro.mi.os.version.name; getprop ro.miui.ui.version.name; "
+    "getprop ro.build.version.incremental; getprop ro.build.version.release; "
+    "getprop ro.build.version.security_patch; getprop ro.mi.os.version.beta; "
     "settings get global window_animation_scale; "
     "settings get system miui_home_no_word_model; "
     "settings get global adb_enabled"
@@ -321,15 +322,19 @@ def baris_info(label, nilai):
 
 
 def info_perangkat():
-    """Lima baris info di atas menu utama. Nilai yang tidak terbaca tampil UNKNOWN."""
+    """Tujuh baris info di atas menu utama. Semua nilai dibaca dari HP. Nilai yang tidak terbaca tampil UNKNOWN."""
     keluaran = baca_su(PERINTAH_BACA_INFO) or []
-    nilai = [n.strip() for n in (keluaran + [""] * 7)[:7]]
-    marketname, model, os_name, miui_name, animasi, icon, adb = nilai
+    nilai = [n.strip() for n in (keluaran + [""] * 9)[:9]]
+    marketname, model, build, android, patch, beta, animasi, icon, adb = nilai
     perangkat = (marketname or model or "UNKNOWN").upper()
-    rom = (os_name or miui_name or "UNKNOWN").upper()
+    rom = build.upper() if build else "UNKNOWN"
+    if build and beta.lower() == "true":
+        rom += " BETA"
     return [
         baris_info("DEVICE", perangkat),
         baris_info("ROM", rom),
+        baris_info("ANDROID", android or "UNKNOWN"),
+        baris_info("PATCH", patch or "UNKNOWN"),
         baris_info("ANIMATION", bentuk_animasi(animasi)),
         baris_info("ICON", bentuk_icon(icon)),
         baris_info("ADB", bentuk_adb(adb)),
