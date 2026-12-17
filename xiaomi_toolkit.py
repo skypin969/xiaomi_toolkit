@@ -105,6 +105,24 @@ def tampilkan_kursor():
         sys.stdout.flush()
 
 
+# Latar layar abu-abu gelap supaya beda dengan bar tombol Termux yang tetap hitam.
+LATAR_LAYAR = "#3a3a3a"
+
+
+def _pulihkan_latar():
+    """Warna latar Termux dikembalikan saat program keluar, supaya sesi lain tidak ikut berubah."""
+    if sys.stdout.isatty():
+        sys.stdout.write("\033]111\007")
+        sys.stdout.flush()
+
+
+def pasang_latar_layar():
+    if sys.stdout.isatty():
+        sys.stdout.write("\033]11;%s\007" % LATAR_LAYAR)
+        sys.stdout.flush()
+        atexit.register(_pulihkan_latar)
+
+
 def baca_tombol():
     """Membaca satu tombol tanpa perlu Enter. Mengembalikan 'UP', 'DOWN', 'ENTER', atau teks yang diketik.
     Kalau masukan bukan terminal, dipakai input biasa: w/k naik, s/j turun, kosong = Enter."""
@@ -635,6 +653,7 @@ def pindah_kursor_ke_bawah():
 
 def main():
     gema_mati()
+    pasang_latar_layar()
     atexit.register(gema_pulihkan)
     atexit.register(tampilkan_kursor)
     atexit.register(pindah_kursor_ke_bawah)
