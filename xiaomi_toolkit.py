@@ -16,7 +16,7 @@ import textwrap
 import threading
 import tty
 
-from daftar_paket import LIST_HOS_GLOBAL, LIST_HOS_TAIWAN, LIST_HOS_INDIA, LIST_REDMI_HOS_GLOBAL
+from daftar_paket import LIST_HOS_GLOBAL, LIST_HOS_TAIWAN, LIST_HOS_INDIA, LIST_HOS_4_GL, LIST_REDMI_HOS_GLOBAL
 
 LEBAR = 40
 DALAM = LEBAR - 2  # lebar di dalam bingkai kiri dan kanan
@@ -27,7 +27,7 @@ ABU_ABU = "38;5;245"
 
 MENU_UTAMA = ["DEBLOAT & RESTORE APP", "HOME ICON LABELS", "ANIMATION SCALE", "HOS FEATURES", "USB DEBUG", "EXIT"]
 MENU_DEBLOAT = ["POCO APP", "REDMI APP", "EXIT"]
-MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "EXIT"]
+MENU_POCO = ["HOS GLOBAL", "HOS TAIWAN", "HOS INDIA", "HOS 4 GL", "EXIT"]
 MENU_REDMI = ["HOS GLOBAL", "EXIT"]
 MENU_HOS = ["DELETE", "INSTALL", "EXIT"]
 # Setiap menu HOS punya daftar paketnya sendiri. Daftar antar region tidak dicampur.
@@ -35,11 +35,12 @@ DAFTAR_HOS = {
     "HOS GLOBAL": LIST_HOS_GLOBAL,
     "HOS TAIWAN": LIST_HOS_TAIWAN,
     "HOS INDIA": LIST_HOS_INDIA,
+    "HOS 4 GL": LIST_HOS_4_GL,
 }
 # DELETE hapus paket untuk user 0 dengan data ikut dihapus (tanpa -k).
 # INSTALL pasang ulang paket untuk user 0.
 PERINTAH_DELETE = "pm uninstall --user 0 {}"
-PERINTAH_INSTALL = "cmd package install-existing --user 0 {}"
+PERINTAH_INSTALL = "cmd package install-existing {}"
 # HOME ICON LABELS: satu perintah pengaturan, bukan daftar paket. 1 = matikan label, 0 = nyalakan label.
 MENU_HOME_ICON = ["TURN OFF", "TURN ON", "EXIT"]
 PERINTAH_HOME_ICON_DISABLE = "settings put system miui_home_no_word_model 1"
