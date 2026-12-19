@@ -106,8 +106,8 @@ def tampilkan_kursor():
         sys.stdout.flush()
 
 
-# Latar layar abu-abu gelap supaya beda dengan bar tombol Termux yang tetap hitam.
-LATAR_LAYAR = "#3a3a3a"
+# Latar layar hitam, sama dengan bar tombol Termux.
+LATAR_LAYAR = "#000000"
 
 
 def _pulihkan_latar():
