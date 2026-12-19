@@ -229,3 +229,14 @@ LIST_HOS_4_GL = [
     "com.miui.mishare.connectivity",
     "com.google.android.apps.youtube.music",
 ]
+
+LIST_SHINKAI = [
+    "com.android.chrome",
+    "com.android.hotwordenrollment.xgoogle",
+    "com.android.hotwordenrollment.okgoogle",
+    "com.android.healthconnect.controller",
+    "com.google.android.gms.location.history",
+    "com.google.android.apps.wellbeing",
+    "com.google.android.apps.safetyhub",
+    "com.android.adservices.api",
+]
